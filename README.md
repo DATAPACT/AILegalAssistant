@@ -55,7 +55,7 @@ AI Legal Assistant tool is a Retrieval-Augmented Generation assistant for compli
 
 | What (Types)            | How (Process)                                                                       | Values                                                                                                                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Answer Relevance | Benchmark on compliance questions derived from regulatory documents | Recall@10> 0.85 |
+| Answer Relevance | Benchmark on compliance questions derived from regulatory documents | Recall@10> 0.8 |
 
 
 ## **How To Install**
