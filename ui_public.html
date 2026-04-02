@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Legal Assistant</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Updated Font Awesome CDN link -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        /* Existing CSS styles */
+        html, body {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            background: linear-gradient(135deg, #e0e0f2, #d2d2ec);
+            position: relative;
+            min-height: 100%;
+        }
+
+        body {
+            font-size: 20px;
+            margin: 10px;
+        }
+
+        pre {
+            font-size: 14px;
+            white-space: pre-wrap;
+        }
+
+        .response {
+            padding: 10px;
+            margin-bottom: 10px;
+        }
+
+        .error {
+            color: red;
+        }
+
+        /* Adjusted for multiple logos */
+        .top-right-logos {
+            position: absolute;
+            top: 12px;
+            right: 286px;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-image {
+            width: 230px; /* Adjust the width as needed */
+            margin-left: 40px;
+        }
+
+        .clickable-dots {
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .source-link {
+            font-size: 14px;
+            font-style: italic;
+            margin-top: 5px;
+        }
+
+        .source-link a {
+            color: black;
+            text-decoration: none;
+        }
+
+        .source-link a:hover {
+            text-decoration: underline;
+        }
+
+        /* GitHub Button Custom Style */
+        .github-button {
+            border: 1px solid #d1d5db;
+            padding: 10px 20px;
+            background-color: white;
+            color: #333;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 16px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .github-button:hover {
+            background-color: #f5f5f5;
+            border-color: #c6cbd1;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .github-button i {
+            margin-right: 6px;
+        }
+
+        .white-box {
+            background-color: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h2.sample-queries-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .card {
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .card-text {
+            font-size: 0.9rem;
+        }
+
+        input[type="text"], input[type="password"], textarea {
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            padding: 10px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus, input[type="password"]:focus, textarea:focus {
+            border-color: #007bff;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Submit Button */
+        button {
+            background-color: #007bff;
+            border: none;
+            padding: 10px 20px;
+            font-size: 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease-in-out;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Style for collapsible section headings */
+        .white-box h2 a {
+            color: black;
+            text-decoration: none;
+        }
+
+        .white-box h2 a:hover {
+            color: black;
+            text-decoration: none;
+        }
+
+        .white-box h2 i {
+            color: black;
+        }
+
+        /* Footer Style */
+        .enrichmydata-footer {
+            position: fixed;
+            bottom: 0;
+            right: 0;
+            background-color: transparent;
+            padding: 10px;
+            display: flex;
+            align-items: center;
+            max-width: 400px;
+        }
+
+        .enrichmydata-footer img {
+            width: 100px;
+            margin-right: 10px;
+        }
+
+        .enrichmydata-footer p {
+            font-size: 12px;
+            color: #4B0082; /* Dark purple color */
+            margin: 0;
+        }
+
+        /* Adjusted margin for GitHub button */
+        .github-button-container {
+            margin-top: 0.2rem; /* Reduced from mt-5 to mt-2 */
+        }
+
+        /* Ensure content doesn't overlap the footer */
+        .content {
+            padding-bottom: 100px; /* Height of the footer */
+        }
+
+        /* Loading overlay */
+        #loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(224, 224, 242, 0.97);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        #auth-error-banner {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SSO loading overlay -->
+    <div id="loading-overlay">
+        <div class="spinner-border text-primary" role="status" style="width:3rem;height:3rem;"></div>
+        <p class="mt-3 text-muted">Authenticating…</p>
+    </div>
+
+    <div class="container mt-4 content">
+        <!-- Auth error banner (shown if SSO token never arrives) -->
+        <div id="auth-error-banner" class="alert alert-danger" role="alert">
+            Authentication failed. Please reload the page via the Toolbox.
+        </div>
+
+        <!-- Logos -->
+        <div class="top-right-logos">
+            <a href="https://ailab.ijs.si/" target="_blank">
+                <img src="https://ailab.ijs.si/wp-content/uploads/2021/05/2021_metulj-2048x486.png" alt="AI Lab Logo" class="logo-image">
+            </a>
+            <a href="https://www.ijs.si/ijsw" target="_blank">
+                <img src="https://eseia.eu/wp-content/uploads/2021/09/JSI-e1631518902710.png" alt="JSI Logo" class="logo-image">
+            </a>
+        </div>
+
+        <a href="/" style="text-decoration: none; color: black;">
+            <h1 class="mb-4">AI Legal Assistant</h1>
+        </a>
+
+        <!-- Form submission with added id -->
+        <form id="query-form">
+            <div class="mb-3">
+                <label for="query" class="form-label">
+                    Please provide details about your legal concern involving artificial intelligence:
+                </label>
+                <textarea id="query" name="query" rows="5" class="form-control" required spellcheck="false"></textarea>
+            </div>
+
+            <!-- API Key input -->
+            <div class="mb-3">
+                <label for="api_key" class="form-label"><strong>OpenAI API Key:</strong></label>
+                <input type="password" id="api_key" name="api_key" class="form-control" value="{{ request.session.get('api_key', '') }}" required>
+            </div>
+
+            <!-- Store API Key checkbox -->
+            <div class="mb-3">
+                <label>
+                    <input type="checkbox" id="store_api_key" name="store_api_key" {% if request.session.get('api_key') %}checked{% endif %}>
+                    Store API key for this session
+                </label>
+            </div>
+
+            <button type="submit" class="btn btn-primary mb-4">Submit</button>
+        </form>
+
+        <!-- Error alert -->
+        <div id="error-alert" class="alert alert-danger" role="alert" style="display:none;"></div>
+
+        <!-- Results (hidden until a query is submitted) -->
+        <div id="results-section" style="display:none;">
+            <div class="white-box">
+                <h2>Response from the Assistant:</h2>
+                <div id="responses-container"></div>
+            </div>
+
+            <!-- Submitted Query (collapsible) -->
+            <div class="white-box">
+                <h2>
+                    <a data-bs-toggle="collapse" href="#submittedQuery" role="button" aria-expanded="false" aria-controls="submittedQuery" class="d-flex justify-content-between align-items-center">
+                        Submitted Query
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+                </h2>
+                <div class="collapse" id="submittedQuery">
+                    <pre id="submitted-query-content"></pre>
+                </div>
+            </div>
+
+            <!-- Constructed Prompt (collapsible) -->
+            <div class="white-box">
+                <h2>
+                    <a data-bs-toggle="collapse" href="#constructedPrompt" role="button" aria-expanded="false" aria-controls="constructedPrompt" class="d-flex justify-content-between align-items-center">
+                        Constructed Prompt
+                        <i class="fas fa-chevron-down"></i>
+                    </a>
+                </h2>
+                <div class="collapse" id="constructedPrompt">
+                    <pre id="constructed-prompt-content"></pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section with query examples (hidden after first submission) -->
+        <div id="examples-section">
+            <h2 class="sample-queries-title">Sample Queries:</h2>
+            <div class="row">
+                {% for example in examples %}
+                {% set full_query = example.short ~ ' ' ~ (example.rest or '') %}
+                <div class="col-md-6">
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <p class="card-text">
+                                <span onclick="copySampleQuery('{{ loop.index }}', event)" data-full-query="{{ full_query }}" style="color: black; cursor: pointer;">
+                                    "{{ example.short }}
+                                    {% if example.rest %}
+                                    <span id="dots-{{ loop.index }}" class="clickable-dots" onclick="toggleExample('{{ loop.index }}', event)">...</span>
+                                    <span id="more-{{ loop.index }}" style="display: none;">
+                                        {{ ' ' ~ example.rest }}"
+                                        <p class="source-link">
+                                            <a href="{{ example.source }}" id="source-{{ loop.index }}" target="_blank" style="display:none;" onclick="event.stopPropagation();">Source</a>
+                                        </p>
+                                    </span>
+                                    {% else %}
+                                    "
+                                    {% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Centered GitHub Button -->
+        <div class="d-flex justify-content-center github-button-container">
+            <a href="https://github.com/makov3c/legal-AI" class="github-button">
+                <i class="fab fa-github"></i> Open-Sourced on GitHub
+            </a>
+        </div>
+    </div>
+
+    <!-- enRichMyData footer -->
+    <div class="enrichmydata-footer" id="enrichmydata-footer">
+        <a href="https://enrichmydata.eu/" target="_blank">
+            <img src="https://enrichmydata.eu/wp-content/uploads/2023/01/enrichmydata-mark-colour-2023-f.svg" alt="enRichMyData Logo">
+        </a>
+        <p>
+            enRichMyData develops a novel paradigm for building rich, high-quality and valuable datasets to feed Big Data Analytics and AI applications. It has received funding from the European Union's Horizon Europe research and innovation programme under grant agreement No 101070284.
+        </p>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- SSO / postMessage handler, form submission, and token helpers -->
+    <script>
+    // ── SSO / postMessage handler ─────────────────────────────────────────────
+    (function () {
+        var keycloakToken = null;
+        var isInIframe = window.parent !== window;
+        var toolboxOrigin = '{{ config.toolbox_origin or "" }}';
+        var pendingTokenRefresh = null;
+
+        function hideOverlay() {
+            var el = document.getElementById('loading-overlay');
+            if (el) el.style.display = 'none';
+        }
+
+        function showAuthError() {
+            hideOverlay();
+            document.getElementById('auth-error-banner').style.display = 'block';
+            document.getElementById('query-form').style.display = 'none';
+        }
+
+        // Keep listening throughout session to handle token refreshes as well
+        function handleMessage(event) {
+            if (toolboxOrigin && event.origin !== toolboxOrigin) return;
+            if (!event.data || event.data.type !== 'SSO_TOKEN') return;
+            clearTimeout(ssoTimeout);
+            keycloakToken = event.data.token;
+            hideOverlay();
+            // Notify any pending requestFreshToken() call
+            window.dispatchEvent(new CustomEvent('sso-token-refreshed', { detail: { token: event.data.token } }));
+        }
+
+        var ssoTimeout;
+        if (isInIframe) {
+            ssoTimeout = setTimeout(showAuthError, 3000);
+            window.addEventListener('message', handleMessage);
+            window.parent.postMessage({ type: 'IFRAME_READY' }, toolboxOrigin || '*');
+        } else {
+            hideOverlay(); // direct access — skip SSO wait
+        }
+
+        // ── Token helpers ─────────────────────────────────────────────────────
+
+        // Decode JWT exp claim and return seconds until expiry (Infinity if not a JWT)
+        function getTokenExpiresIn(token) {
+            try {
+                var b64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+                var pad = (4 - b64.length % 4) % 4;
+                var payload = JSON.parse(atob(b64 + '===='.slice(0, pad)));
+                if (!payload.exp) return Infinity;
+                return payload.exp - Math.floor(Date.now() / 1000);
+            } catch (e) {
+                return Infinity;
+            }
+        }
+
+        // Ask the parent window for a fresh token (iframe mode only).
+        // Returns a Promise<string|null> that resolves when the parent replies or times out.
+        function requestFreshToken() {
+            if (pendingTokenRefresh) return pendingTokenRefresh;
+            pendingTokenRefresh = new Promise(function (resolve) {
+                function handler(e) {
+                    pendingTokenRefresh = null;
+                    resolve(e.detail.token);
+                }
+                window.addEventListener('sso-token-refreshed', handler, { once: true });
+                window.parent.postMessage({ type: 'IFRAME_REQUEST_TOKEN' }, toolboxOrigin || '*');
+                setTimeout(function () {
+                    window.removeEventListener('sso-token-refreshed', handler);
+                    pendingTokenRefresh = null;
+                    resolve(null); // timed out
+                }, 5000);
+            });
+            return pendingTokenRefresh;
+        }
+
+        // Return current token, refreshing proactively if it expires within 30 s
+        async function getValidToken() {
+            if (!keycloakToken) return null;
+            if (isInIframe && getTokenExpiresIn(keycloakToken) < 30) {
+                var fresh = await requestFreshToken();
+                if (fresh) keycloakToken = fresh;
+            }
+            return keycloakToken;
+        }
+
+        // ── Form submission ───────────────────────────────────────────────────
+        document.addEventListener('DOMContentLoaded', function () {
+            var form = document.getElementById('query-form');
+            var submitBtn = form.querySelector('button[type="submit"]');
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Loading…';
+                document.getElementById('error-alert').style.display = 'none';
+
+                var token = await getValidToken();
+                var headers = { 'Accept': 'application/json' };
+                if (token) headers['Authorization'] = 'Bearer ' + token;
+
+                try {
+                    var res = await fetch('/query', {
+                        method: 'POST',
+                        headers: headers,
+                        body: new FormData(form)
+                    });
+
+                    // In iframe mode, a 401/403 may mean the token expired mid-session.
+                    // Request a fresh one from the parent and retry once.
+                    if ((res.status === 401 || res.status === 403) && isInIframe) {
+                        var freshToken = await requestFreshToken();
+                        if (!freshToken) {
+                            showError('Session expired. Please reload via the Toolbox.');
+                            return;
+                        }
+                        keycloakToken = freshToken;
+                        var retryHeaders = { 'Accept': 'application/json', 'Authorization': 'Bearer ' + freshToken };
+                        res = await fetch('/query', {
+                            method: 'POST',
+                            headers: retryHeaders,
+                            body: new FormData(form)
+                        });
+                    }
+
+                    var data = await res.json();
+
+                    if (!res.ok) {
+                        showError(data.detail || 'An error occurred.');
+                    } else {
+                        renderResults(data);
+                    }
+                } catch (err) {
+                    showError('Request failed: ' + err.message);
+                } finally {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Submit';
+                }
+            });
+
+            // Allow Enter key to submit
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    form.dispatchEvent(new Event('submit', { cancelable: true }));
+                }
+            });
+
+            // Collapse chevron toggles
+            document.querySelectorAll('.white-box h2 a[data-bs-toggle="collapse"]').forEach(function (link) {
+                var target = document.querySelector(link.getAttribute('href'));
+                var icon = link.querySelector('i');
+                target.addEventListener('show.bs.collapse', function () {
+                    icon.classList.replace('fa-chevron-down', 'fa-chevron-up');
+                });
+                target.addEventListener('hide.bs.collapse', function () {
+                    icon.classList.replace('fa-chevron-up', 'fa-chevron-down');
+                });
+            });
+        });
+
+        // ── Render helpers ────────────────────────────────────────────────────
+        function renderResults(data) {
+            if (data.error_message) {
+                showError(data.error_message);
+                return;
+            }
+
+            var container = document.getElementById('responses-container');
+            container.innerHTML = '';
+            (data.responses || []).forEach(function (r) {
+                var div = document.createElement('div');
+                div.className = 'response';
+                var pre = document.createElement('pre');
+                pre.textContent = r;
+                div.appendChild(pre);
+                container.appendChild(div);
+            });
+
+            document.getElementById('submitted-query-content').textContent = data.user_query || '';
+            document.getElementById('constructed-prompt-content').textContent = data.prompt || '';
+
+            document.getElementById('results-section').style.display = 'block';
+            document.getElementById('examples-section').style.display = 'none';
+            document.getElementById('enrichmydata-footer').style.display = 'none';
+        }
+
+        function showError(msg) {
+            var el = document.getElementById('error-alert');
+            el.textContent = msg;
+            el.style.display = 'block';
+        }
+    })();
+    </script>
+
+    <!-- Script for toggleExample and copySampleQuery functions -->
+    <script>
+    function toggleExample(id, event) {
+        event.stopPropagation();
+        var dots = document.getElementById('dots-' + id);
+        var moreText = document.getElementById('more-' + id);
+        var sourceLink = document.getElementById('source-' + id);
+
+        if (dots.style.display === 'none') {
+            dots.style.display = 'inline';
+            moreText.style.display = 'none';
+            sourceLink.style.display = 'none';
+        } else {
+            dots.style.display = 'none';
+            moreText.style.display = 'inline';
+            sourceLink.style.display = 'inline';
+        }
+    }
+
+    function copySampleQuery(id, event) {
+        var element = event.currentTarget;
+        var fullQuery = element.getAttribute('data-full-query');
+        
+        // Copy the text to the clipboard
+        navigator.clipboard.writeText(fullQuery).catch(function(err) {
+            console.error('Could not copy text: ', err);
+        });
+    }
+    </script>
+
+</body>
+</html>
